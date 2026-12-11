@@ -1,0 +1,73 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Auth API",
+    "version": "1.0.0",
+    "description": "Signup, login, logout and one protected route. Send the access token as `Authorization: Bearer <token>`."
+  },
+  "servers": [{ "url": "http://localhost:3000" }],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
+    "schemas": {
+      "Credentials": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "example": "omar@example.com" },
+          "password": { "type": "string", "example": "correct-horse-battery" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/public/info": {
+      "get": {
+        "summary": "Public data, no token required",
+        "responses": { "200": { "description": "Public payload" } }
+      }
+    },
+    "/auth/signup": {
+      "post": {
+        "summary": "Create an account",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Credentials" } } } },
+        "responses": {
+          "201": { "description": "Account created" },
+          "400": { "description": "Missing or invalid input" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Log in and receive a JWT",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Credentials" } } } },
+        "responses": {
+          "200": { "description": "Access token and user" },
+          "400": { "description": "Missing input" },
+          "401": { "description": "Invalid login credentials" }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "summary": "Revoke the current session",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "204": { "description": "Session revoked" },
+          "401": { "description": "Missing, invalid or expired token" }
+        }
+      }
+    },
+    "/protected/profile": {
+      "get": {
+        "summary": "Private profile, requires a bearer token",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "The logged-in user" },
+          "401": { "description": "Missing, invalid or expired token" }
+        }
+      }
+    }
+  }
+}
